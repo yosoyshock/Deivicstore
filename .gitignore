@@ -44,7 +44,6 @@ next-env.d.ts
 /public/demo/
 
 # Catálogo de referencia con fotos de otras tiendas: SOLO local, nunca publicar (ver CATALOGO.md)
-/public/catalogo/
 
 .vercel
 hatpath.txt
