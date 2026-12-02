@@ -143,8 +143,10 @@ export async function importProducts(rows: ProductInput[]): Promise<{ ok: boolea
       }
       try {
         // Un producto incompleto (p. ej. sin foto) no se publica: queda en borrador y se avisa.
+        const { data: existing } = await supabase.from("products").select("id, product_images(path, position)").eq("slug", p.slug).maybeSingle();
+        // Si el archivo no trae fotos y el producto ya las tiene, se conservan.
+        if (!p.images.length && existing?.product_images?.length) p.images = [...existing.product_images].sort((x, y) => x.position - y.position).map((i) => i.path);
         const falta = p.status === "active" ? missingFields(p) : [];
-        const { data: existing } = await supabase.from("products").select("id").eq("slug", p.slug).maybeSingle();
         await writeProduct(supabase, { ...p, id: existing?.id, status: falta.length ? "draft" : p.status });
         results.push(falta.length ? { sku: p.sku, error: `Guardado como borrador, no se publicó. Falta: ${falta.join("; ")}.` } : { sku: p.sku });
       } catch (e) {
