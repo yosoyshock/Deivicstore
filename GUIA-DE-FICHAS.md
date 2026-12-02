@@ -39,4 +39,4 @@ Ejemplo: `DS-NIK-DUNK-M-004`.
 
 ## Qué falta en el catálogo de referencia
 - **145 productos tienen solo la marca como nombre** (por ejemplo "Nike" o "Louis Vuitton"). Se nombran bien cuando se identifique el modelo y el color de cada foto.
-- Las descripciones del catálogo de referencia son genéricas por familia de modelo (Dunk, Samba, Jordan Retro 4...). Al cargar las fotos propias, cada par se ajusta con su color y detalle reales.
+- Las descripciones del catálogo de referencia son genéricas por familia de modelo (Dunk, Samba, Jordan Retro 4...).
