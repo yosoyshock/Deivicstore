@@ -1,0 +1,21 @@
+/* Estilos de la temporada Navidad (clases xl-*, xg-*, xmas-*). Se cargan desde ../seasons.css */
+@keyframes xtw { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+@keyframes xtw-b { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@keyframes xswing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes xcard-in {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.xl-glow { animation: xtw 2.6s ease-in-out infinite; }
+.xl-bulb { animation: xtw-b 2.6s ease-in-out infinite; }
+.xl-swing { animation: xswing 4.2s ease-in-out infinite; }
+.xmas-card { animation: xcard-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: bottom left; }
+.xmas-stripe { background: repeating-linear-gradient(135deg, #d6322a 0 14px, #fff 14px 20px, #2e9e63 20px 34px, #fff 34px 40px); }
+.xg-box { transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.xg-row:hover .xg-box, .xg-row:focus-visible .xg-box { transform: translateY(-4px); }
+.xmas-fab { animation: xmas-wiggle 5s ease-in-out 1.5s infinite; }
+@keyframes xmas-wiggle { 0%, 88%, 100% { transform: none; } 92% { transform: rotate(-8deg); } 96% { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .xl-glow, .xl-bulb, .xl-swing, .xmas-card, .xmas-fab { animation: none !important; }
+  .xl-glow { opacity: 0.8; }
+}

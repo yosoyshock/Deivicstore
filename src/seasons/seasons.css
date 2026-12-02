@@ -1,0 +1,2 @@
+/* Estilos de cada temporada. Al añadir una, importa aquí su season.css. */
+@import "./navidad/season.css";

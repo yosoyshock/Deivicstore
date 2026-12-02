@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Fotos de demostración con marcas de terceros: SOLO para ver la web en local, nunca publicar
+/public/demo/
+
+# Catálogo de referencia con fotos de otras tiendas: SOLO local, nunca publicar (ver CATALOGO.md)
+/public/catalogo/
+
+.vercel
+hatpath.txt
