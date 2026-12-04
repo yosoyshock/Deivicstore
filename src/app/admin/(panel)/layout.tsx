@@ -40,7 +40,6 @@ async function Gate({ children }: { children: React.ReactNode }) {
           <Link href="/admin" className="hover:text-gold">Productos</Link>
           <Link href="/admin/productos/nuevo" className="hover:text-gold">Nuevo producto</Link>
           <Link href="/admin/importar" className="hover:text-gold">Importar Excel/CSV</Link>
-          <Link href="/admin/buscar-foto" className="hover:text-gold">Buscar por foto</Link>
           <Link href="/admin/limpiar" className="hover:text-gold">Limpiar</Link>
           <Link href="/admin/convertir-fotos" className="hover:text-gold">Convertir fotos</Link>
           <Link href="/admin/pedidos" className="hover:text-gold">Pedidos</Link>
