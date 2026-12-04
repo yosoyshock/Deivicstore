@@ -13,7 +13,7 @@ Se habla de **calidad premium** (acabado, comodidad, uso diario). **Nunca** se e
 Frase de apertura (una línea, con carácter)
 • Punto 1: cómo se usa o con qué se combina
 • Punto 2: Calidad premium, pensada para el uso diario
-• Punto 3: Para hombre / mujer / unisex · tallas en COL
+• Punto 3: Para hombre / mujer / unisex · tallas en COL (la guía pública muestra la equivalencia EUR → COL)
 ```
 Los beneficios **no se repiten** en cada ficha: van en un bloque fijo de la página del producto.
 

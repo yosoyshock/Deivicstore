@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { cop } from "@/lib/config";
-import { CATEGORY_LABEL, GENDER_LABEL, SIZES, SIZE_GUIDE, type Product } from "@/lib/products";
+import SizeGuide from "@/components/SizeGuide";
+import { CATEGORY_LABEL, GENDER_LABEL, SIZES, type Product } from "@/lib/products";
 import { useStore } from "./CartProvider";
 
 export default function ProductView({ p }: { p: Product }) {
@@ -130,16 +131,12 @@ export default function ProductView({ p }: { p: Product }) {
       {guide && (
         <div className="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true" aria-label="Guía de tallas">
           <div className="absolute inset-0 bg-black/50" onClick={() => setGuide(false)} />
-          <div className="relative bg-paper rounded-3xl p-6 w-full max-w-lg max-h-[85dvh] overflow-y-auto">
+          <div className="relative bg-paper rounded-3xl p-6 w-full max-w-2xl max-h-[85dvh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-extrabold">Guía de tallas</h2>
               <button onClick={() => setGuide(false)} aria-label="Cerrar" className="size-11 grid place-items-center text-2xl">✕</button>
             </div>
-            <table className="w-full mt-4 text-sm text-center">
-              <thead><tr className="border-b border-line text-muted"><th className="py-2">COL</th><th>US (H / M)</th><th>EU</th><th>cm</th></tr></thead>
-              <tbody>{SIZE_GUIDE.map((r) => <tr key={r.col} className="border-b border-line/60"><td className="py-2 font-bold">{r.col}</td><td>{r.us}</td><td>{r.eu}</td><td>{r.cm}</td></tr>)}</tbody>
-            </table>
-            <p className="text-muted text-xs mt-3">Tabla de ejemplo. Se reemplaza por la tuya.</p>
+            <div className="mt-4"><SizeGuide /></div>
           </div>
         </div>
       )}

@@ -3,7 +3,8 @@ import { useState } from "react";
 import { importProducts } from "@/app/admin/actions";
 import { readSheet } from "read-excel-file/browser";
 import { createClient } from "@/lib/supabase/client";
-import { toWebp } from "@/lib/image-client";
+import { photoTarget, toWebp } from "@/lib/image-client";
+import { photoName } from "@/lib/admin-types";
 import { CSV_COLUMNS, parseCsv, rowsToProducts, type ParsedRow } from "@/lib/csv";
 
 export default function Importer() {
@@ -65,10 +66,13 @@ export default function Importer() {
       setProgress(`Subiendo fotos ${n + 1} de ${prods.length}: ${pr.name}`);
       try {
         const paths: string[] = [];
-        for (const f of files) {
-          const blob = await toWebp(f);
-          const path = `${pr.slug}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.webp`;
-          const { error: e } = await supabase.storage.from("catalog").upload(path, blob, { contentType: "image/webp", upsert: false });
+        const { folder, taken } = await photoTarget(supabase, pr);
+        for (let i = 0; i < files.length; i++) {
+          const blob = await toWebp(files[i]);
+          const file = photoName(i + 1, taken);
+          taken.add(file);
+          const path = `${folder}/${file}`;
+          const { error: e } = await supabase.storage.from("catalog").upload(path, blob, { contentType: "image/webp", upsert: false, cacheControl: "31536000" });
           if (e) throw e;
           paths.push(path);
         }

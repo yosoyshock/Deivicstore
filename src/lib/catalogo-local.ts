@@ -8,6 +8,8 @@ import { SIZES, type Category, type Gender, type Product } from "./products";
  * Las fotos de una carpeta son TODAS las imágenes que haya dentro, en orden de nombre (1, 2, 3...).
  * Para reemplazar una foto basta con poner la tuya en esa carpeta; no hay que tocar código.
  * Se activa con CATALOGO_LOCAL=1 en web/.env.local.
+ * SOLO BORRADOR LOCAL: public/catalogo no se despliega (web/.vercelignore). Lo publicado vive en Supabase
+ * (tablas + bucket "catalog") y se sube por Panel > Importar. Ver LEEME.md en la raíz.
  */
 type Row = (typeof data.productos)[number];
 

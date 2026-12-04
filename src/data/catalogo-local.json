@@ -2,6 +2,137 @@
   "_leeme": "Catálogo local de la tienda. Fotos en web/public/catalogo/<marca>/<genero>/<slug>/. Tallas en numeración COL. Campos nombre, sku y descripcion normalizados (ver web/GUIA-DE-FICHAS.md).",
   "productos": [
     {
+      "slug": "veja-campo-blanco-negro",
+      "nombre": "Veja Campo Blanco / Negro",
+      "marca": "Veja",
+      "genero": "mujer",
+      "categoria": "lifestyle",
+      "precio": 160000,
+      "precioOferta": 150000,
+      "costo": 80000,
+      "proveedor": "Red Star L-RS105",
+      "tallas": [
+        36,
+        37,
+        38,
+        39
+      ],
+      "tallasAgotadas": [],
+      "nuevo": true,
+      "masVendido": false,
+      "fuente": {
+        "url": "https://yolo66.x.yupoo.com/albums/191135332\nhttps://omg-studio.x.yupoo.com/albums/187099123",
+        "nota": "Proveedor Red Star L-RS105; fotos de Yupoo."
+      },
+      "descripcion": "Diseño con actitud para que tu outfit hable por ti.\n• Para mujer; tallas 36 a 39 (COL)\n• Calidad premium, pensada para el uso diario",
+      "sku": "DS-VEJ-CAMPO-M-002"
+    },
+    {
+      "slug": "veja-campo-blanco-camel",
+      "nombre": "Veja Campo Blanco / Camel",
+      "marca": "Veja",
+      "genero": "mujer",
+      "categoria": "lifestyle",
+      "precio": 160000,
+      "precioOferta": 150000,
+      "costo": 80000,
+      "proveedor": "Red Star L-RS105",
+      "tallas": [
+        36,
+        37,
+        38,
+        39
+      ],
+      "tallasAgotadas": [],
+      "nuevo": true,
+      "masVendido": false,
+      "fuente": {
+        "url": "https://yolo66.x.yupoo.com/albums/245264672",
+        "nota": "Proveedor Red Star L-RS105; fotos de Yupoo."
+      },
+      "descripcion": "Diseño con actitud para que tu outfit hable por ti.\n• Para mujer; tallas 36 a 39 (COL)\n• Calidad premium, pensada para el uso diario",
+      "sku": "DS-VEJ-CAMPO-M-001"
+    },
+    {
+      "slug": "puma-palermo-blanco-gris",
+      "nombre": "Puma Palermo Blanco / Gris",
+      "marca": "Puma",
+      "genero": "mujer",
+      "categoria": "lifestyle",
+      "precio": 130000,
+      "precioOferta": 120000,
+      "costo": 50000,
+      "proveedor": "Red Star L-RS105",
+      "tallas": [
+        36,
+        37,
+        38,
+        39
+      ],
+      "tallasAgotadas": [],
+      "nuevo": true,
+      "masVendido": false,
+      "fuente": {
+        "url": "https://gaoduan001.x.yupoo.com/albums/217405981\nhttps://gaoduan001.x.yupoo.com/albums/217405782",
+        "nota": "Proveedor Red Star L-RS105; fotos de Yupoo."
+      },
+      "descripcion": "Diseño con actitud para que tu outfit hable por ti.\n• Para mujer; tallas 36 a 39 (COL)\n• Calidad premium, pensada para el uso diario",
+      "sku": "DS-PUM-PALERMO-M-002"
+    },
+    {
+      "slug": "puma-palermo-beige-goma",
+      "nombre": "Puma Palermo Beige / Goma",
+      "marca": "Puma",
+      "genero": "mujer",
+      "categoria": "lifestyle",
+      "precio": 130000,
+      "precioOferta": 120000,
+      "costo": 50000,
+      "proveedor": "Red Star L-RS105",
+      "tallas": [
+        36,
+        37,
+        38,
+        39
+      ],
+      "tallasAgotadas": [],
+      "nuevo": true,
+      "masVendido": false,
+      "fuente": {
+        "url": "https://gaoduan001.x.yupoo.com/albums/217405981\nhttps://gaoduan001.x.yupoo.com/albums/217405782",
+        "nota": "Proveedor Red Star L-RS105; fotos de Yupoo."
+      },
+      "descripcion": "Diseño con actitud para que tu outfit hable por ti.\n• Para mujer; tallas 36 a 39 (COL)\n• Calidad premium, pensada para el uso diario",
+      "sku": "DS-PUM-PALERMO-M-001"
+    },
+    {
+      "slug": "new-balance-574-gris-azul-marino",
+      "nombre": "New Balance 574 Gris / Azul Marino",
+      "marca": "New Balance",
+      "genero": "hombre",
+      "categoria": "lifestyle",
+      "precio": 160000,
+      "precioOferta": 150000,
+      "costo": 80000,
+      "proveedor": "Red Star L-RS105",
+      "tallas": [
+        40,
+        41,
+        42,
+        43,
+        44
+      ],
+      "tallasAgotadas": [],
+      "nuevo": true,
+      "masVendido": false,
+      "fuente": {
+        "url": "https://dongmen168.x.yupoo.com/albums/67731100",
+        "nota": "Proveedor Red Star L-RS105; fotos de Yupoo."
+      },
+      "descripcion": "Diseño con actitud para que tu outfit hable por ti.\n• Para hombre; tallas 40 a 44 (COL)\n• Calidad premium, pensada para el uso diario",
+      "sku": "DS-NBL-574-H-001"
+    },
+    {
       "slug": "adidas-campus-00s-winter-beige",
       "nombre": "Adidas Campus 00s Winter Beige",
       "marca": "Adidas",

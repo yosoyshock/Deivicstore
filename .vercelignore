@@ -1,0 +1,3 @@
+# Las fotos del catálogo viven en Supabase Storage; no deben viajar en cada deploy.
+# (Siguen en tu PC para trabajo local.)
+/public/catalogo

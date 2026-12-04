@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   // Permite ver la página en desarrollo desde esta PC por IP (192.168.56.1) y desde el celular en la misma red wifi (192.168.1.71).
   allowedDevOrigins: ["192.168.56.1", "192.168.1.71"],
   cacheComponents: true,
-  images: { remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }] },
+  images: { loaderFile: "./src/lib/image-loader.ts", remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }] },
   partialPrefetching: true,
   // Cabeceras de seguridad para todo el sitio; el panel además no se guarda en caché del navegador.
   async headers() {

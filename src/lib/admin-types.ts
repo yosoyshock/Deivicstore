@@ -96,6 +96,9 @@ export function completeness(p: Completable, opts: { stock?: boolean } = {}): Ch
 
 export const missingFields = (p: Completable) => completeness(p).filter((c) => !c.ok).map((c) => c.label);
 
-/** Carpeta de fotos: marca/género/slug (la misma estructura que public/catalogo). */
+/** Carpeta de fotos en el bucket "catalog": catalogo/marca/género/modelo (la misma estructura que public/catalogo). */
 export const brandSlug = (b: string) => slugify(b) || "sin-marca";
-export const photoFolder = (p: { brand: string; gender: string; slug: string }) => `${brandSlug(p.brand)}/${p.gender}/${p.slug}`;
+export const photoFolder = (p: { brand: string; gender: string; slug: string }) =>
+  `catalogo/${brandSlug(p.brand)}/${p.gender || "unisex"}/${p.slug || "producto"}`;
+/** Nombre de la foto n: "n.webp"; si ya existe, "n-<marca de tiempo>.webp" para no servir la foto vieja desde caché. */
+export const photoName = (n: number, taken: Set<string>) => (taken.has(`${n}.webp`) ? `${n}-${Date.now().toString(36)}.webp` : `${n}.webp`);

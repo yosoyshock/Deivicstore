@@ -25,17 +25,23 @@ export type Product = {
 
 export const SIZES = [35, 36, 37, 38, 39, 40, 41, 42, 43, 44];
 
-export const SIZE_GUIDE: { col: number; us: string; eu: number; cm: number }[] = [
-  { col: 35, us: "4 / 5.5", eu: 35.5, cm: 22.5 },
-  { col: 36, us: "5 / 6.5", eu: 36.5, cm: 23 },
-  { col: 37, us: "5.5 / 7", eu: 37.5, cm: 23.5 },
-  { col: 38, us: "6 / 7.5", eu: 38.5, cm: 24 },
-  { col: 39, us: "7 / 8.5", eu: 39.5, cm: 25 },
-  { col: 40, us: "8 / 9.5", eu: 40.5, cm: 26 },
-  { col: 41, us: "9 / 10.5", eu: 41.5, cm: 26.5 },
-  { col: 42, us: "9.5 / 11", eu: 42.5, cm: 27 },
-  { col: 43, us: "10.5 / 12", eu: 43.5, cm: 28 },
-  { col: 44, us: "11 / 12.5", eu: 44.5, cm: 28.5 },
+export type SizeRow = { eur: number; col: number; us: string; cm: string };
+
+// Equivalencias EUR → Colombia: las de la tienda (guía de tallas oficial).
+// US y cm: aproximados (convención Nike/Adidas), pueden variar según la marca.
+export const SIZE_GUIDE_HOMBRES: SizeRow[] = [
+  { eur: 40, col: 38, us: "7", cm: "25" },
+  { eur: 41, col: 39, us: "8", cm: "26" },
+  { eur: 42, col: 40, us: "8.5", cm: "26.5" },
+  { eur: 43, col: 41, us: "9.5", cm: "27.5" },
+  { eur: 44, col: 42, us: "10", cm: "28" },
+];
+
+export const SIZE_GUIDE_MUJERES: SizeRow[] = [
+  { eur: 36, col: 35, us: "5.5", cm: "22.5" },
+  { eur: 37, col: 36, us: "6", cm: "23" },
+  { eur: 38, col: 37, us: "7", cm: "24" },
+  { eur: 39, col: 38, us: "8", cm: "25" },
 ];
 
 export const CATEGORY_LABEL: Record<Category, string> = {

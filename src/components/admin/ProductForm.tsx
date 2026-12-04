@@ -3,11 +3,11 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { deleteProduct, saveProduct } from "@/app/admin/actions";
-import { SIZE_LIST, slugify, validateProduct, type ProductInput } from "@/lib/admin-types";
+import { SIZE_LIST, inferBrand, photoName, slugify, validateProduct, type ProductInput } from "@/lib/admin-types";
 import { CATEGORY_LABEL, GENDER_LABEL, type Category, type Gender } from "@/lib/products";
 import { imageUrl } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/client";
-import { toWebp } from "@/lib/image-client";
+import { photoTarget, toWebp } from "@/lib/image-client";
 
 export default function ProductForm({ initial }: { initial: ProductInput }) {
   const router = useRouter();
@@ -29,10 +29,15 @@ export default function ProductForm({ initial }: { initial: ProductInput }) {
     try {
       const supabase = createClient();
       const added: string[] = [];
+      const { folder, taken } = await photoTarget(supabase, { brand: inferBrand(p.brand, p.name), gender: p.gender, name: p.name || p.slug, sku: p.sku });
+      let n = p.images.length;
       for (const f of Array.from(files)) {
+        n += 1;
         const blob = await toWebp(f);
-        const path = `${p.slug || "producto"}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.webp`;
-        const { error: e } = await supabase.storage.from("catalog").upload(path, blob, { contentType: "image/webp", upsert: false });
+        const file = photoName(n, taken);
+        taken.add(file);
+        const path = `${folder}/${file}`;
+        const { error: e } = await supabase.storage.from("catalog").upload(path, blob, { contentType: "image/webp", upsert: false, cacheControl: "31536000" });
         if (e) throw e;
         added.push(path);
       }

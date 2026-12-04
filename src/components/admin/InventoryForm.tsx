@@ -3,9 +3,9 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { saveProduct } from "@/app/admin/actions";
-import { SIZE_LIST, completeness, inferBrand, photoFolder, slugify, type ProductInput } from "@/lib/admin-types";
+import { SIZE_LIST, completeness, inferBrand, photoName, slugify, type ProductInput } from "@/lib/admin-types";
 import { suggestSku } from "@/lib/sku";
-import { toWebp } from "@/lib/image-client";
+import { photoTarget, toWebp } from "@/lib/image-client";
 import { CATEGORY_LABEL, GENDER_LABEL, type Category, type Gender } from "@/lib/products";
 import { createClient } from "@/lib/supabase/client";
 import { imageUrl } from "@/lib/supabase/env";
@@ -60,12 +60,15 @@ export default function InventoryForm({ brands, skus = [], demo = false }: { bra
       const supabase = demo ? null : createClient();
       const added: string[] = [];
       let n = raw.images.length;
+      const target = supabase ? await photoTarget(supabase, { brand: p.brand, gender: p.gender, name: p.name, sku: p.sku }) : null;
       for (const f of Array.from(files)) {
         n += 1;
-        if (!supabase) { added.push(URL.createObjectURL(f)); continue; } // vista previa: la foto solo vive en pantalla
+        if (!supabase || !target) { added.push(URL.createObjectURL(f)); continue; } // vista previa: la foto solo vive en pantalla
         const blob = await toWebp(f);
-        const path = `${photoFolder({ brand: p.brand, gender: p.gender, slug: p.slug })}/${n}.webp`;
-        const { error: e } = await supabase.storage.from("catalog").upload(path, blob, { contentType: "image/webp", upsert: true });
+        const file = photoName(n, target.taken);
+        target.taken.add(file);
+        const path = `${target.folder}/${file}`;
+        const { error: e } = await supabase.storage.from("catalog").upload(path, blob, { contentType: "image/webp", upsert: false, cacheControl: "31536000" });
         if (e) throw e;
         added.push(path);
       }
