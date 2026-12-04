@@ -4,9 +4,12 @@ import ProductCard from "@/components/ProductCard";
 import ProductView from "@/components/ProductView";
 import { getCatalog } from "@/lib/catalog";
 
+/** Solo se pre-generan los más nuevos (el catálogo viene ordenado del más nuevo al más viejo); el resto se arma en la primera visita y queda en caché. Así el deploy no crece con el catálogo. */
+const PRERENDER = 150;
+
 export async function generateStaticParams() {
   const { products } = await getCatalog();
-  return products.length ? products.map((p) => ({ slug: p.slug })) : [{ slug: "sin-productos" }];
+  return products.length ? products.slice(0, PRERENDER).map((p) => ({ slug: p.slug })) : [{ slug: "sin-productos" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/t/[slug]">): Promise<Metadata> {
