@@ -56,7 +56,13 @@ export function mapRow(r: ProductRow): Product {
   };
 }
 
-/** Catálogo público: lee los productos publicados de Supabase. Si no está configurado o falla, la tienda queda vacía (no hay datos de ejemplo). */
+const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Catálogo público: lee los productos publicados de Supabase por páginas (Supabase corta cada consulta en 1.000 filas).
+ * Cada página se reintenta; si sigue fallando se LANZA el error en vez de devolver un catálogo vacío:
+ * así "use cache" no guarda un catálogo vacío durante minutos (eso daba 404 y fotos que no salían al azar).
+ */
 export async function getCatalog(): Promise<Catalog> {
   "use cache";
   cacheLife("minutes");
@@ -66,24 +72,24 @@ export async function getCatalog(): Promise<Catalog> {
   if (process.env.CATALOGO_LOCAL === "1") return { products: loadLocalCatalog().filter(hasPhoto), source: "ejemplo" };
 
   if (!supabaseConfigured) return { products: [], source: "ejemplo" };
-  try {
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
-    // Supabase devuelve como máximo 1.000 filas por consulta: se lee por páginas para traer TODO el catálogo.
-    const PAGE = 500, data: ProductRow[] = [];
-    for (let from = 0; ; from += PAGE) {
-      const { data: page, error } = await supabase
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+  const PAGE = 250, data: ProductRow[] = [];
+  for (let from = 0; ; from += PAGE) {
+    let page: ProductRow[] | null = null, fallo: unknown = null;
+    for (let intento = 0; intento < 4 && !page; intento++) {
+      if (intento) await esperar(400 * 2 ** intento);
+      const r = await supabase
         .from("products")
         .select("*, product_images(path, position), product_sizes(size, stock)")
         .eq("status", "active")
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .range(from, from + PAGE - 1);
-      if (error) throw error;
-      data.push(...(page as ProductRow[]));
-      if (!page || page.length < PAGE) break;
+      if (r.error) fallo = r.error; else page = r.data as ProductRow[];
     }
-    return { products: data.map(mapRow).filter(hasPhoto), source: "supabase" };
-  } catch {
-    return { products: [], source: "ejemplo" };
+    if (!page) throw new Error(`No se pudo leer el catálogo: ${(fallo as { message?: string } | null)?.message ?? "error"}`);
+    data.push(...page);
+    if (page.length < PAGE) break;
   }
+  return { products: data.map(mapRow).filter(hasPhoto), source: "supabase" };
 }
