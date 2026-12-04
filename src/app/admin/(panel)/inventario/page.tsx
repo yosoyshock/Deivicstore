@@ -1,3 +1,4 @@
+import { fetchAll } from "@/lib/fetch-all";
 import { connection } from "next/server";
 import InventoryManager, { type InvRow } from "@/components/admin/InventoryManager";
 import { missingFields } from "@/lib/admin-types";
@@ -14,11 +15,12 @@ type Raw = {
 export default async function Inventario() {
   await connection(); // depende de la sesión
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const { data, error } = await fetchAll<unknown>((a, b) => supabase
     .from("products")
     .select("id, slug, sku, brand, name, category, gender, color_name, color_group, color_hex, price_cop, sale_price_cop, description, is_new, bestseller, status, product_images(path, position), product_sizes(size, stock)")
     .order("created_at", { ascending: false })
-    .limit(2000);
+    .order("id", { ascending: false })
+    .range(a, b));
   if (error) return <p className="text-danger font-semibold">No se pudo leer el inventario: {error.message}</p>;
 
   const rows: InvRow[] = (data as unknown as Raw[]).map((r) => {

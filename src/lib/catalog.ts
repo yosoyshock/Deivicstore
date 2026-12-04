@@ -68,13 +68,21 @@ export async function getCatalog(): Promise<Catalog> {
   if (!supabaseConfigured) return { products: [], source: "ejemplo" };
   try {
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
-    const { data, error } = await supabase
-      .from("products")
-      .select("*, product_images(path, position), product_sizes(size, stock)")
-      .eq("status", "active")
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    return { products: (data as ProductRow[]).map(mapRow).filter(hasPhoto), source: "supabase" };
+    // Supabase devuelve como máximo 1.000 filas por consulta: se lee por páginas para traer TODO el catálogo.
+    const PAGE = 500, data: ProductRow[] = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data: page, error } = await supabase
+        .from("products")
+        .select("*, product_images(path, position), product_sizes(size, stock)")
+        .eq("status", "active")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(from, from + PAGE - 1);
+      if (error) throw error;
+      data.push(...(page as ProductRow[]));
+      if (!page || page.length < PAGE) break;
+    }
+    return { products: data.map(mapRow).filter(hasPhoto), source: "supabase" };
   } catch {
     return { products: [], source: "ejemplo" };
   }

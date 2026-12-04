@@ -1,3 +1,4 @@
+import { fetchAll } from "@/lib/fetch-all";
 import { connection } from "next/server";
 import CleanupReview, { type CleanItem } from "@/components/admin/CleanupReview";
 import { imageUrl } from "@/lib/supabase/env";
@@ -11,13 +12,13 @@ type Raw = {
 export default async function Limpiar() {
   await connection();
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const { data, error } = await fetchAll<unknown>((a, b) => supabase
     .from("products")
     .select("id, sku, brand, name, gender, price_cop, status, product_images(path, position)")
     .order("brand", { ascending: true })
     .order("name", { ascending: true })
     .order("sku", { ascending: true })
-    .limit(2000);
+    .range(a, b));
   if (error) return <p className="text-danger font-semibold">No se pudo leer el catálogo: {error.message}</p>;
 
   const items: CleanItem[] = (data as unknown as Raw[]).map((r) => ({

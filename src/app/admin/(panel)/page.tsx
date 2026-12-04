@@ -1,3 +1,4 @@
+import { fetchAll } from "@/lib/fetch-all";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -11,10 +12,12 @@ const STATUS: Record<string, string> = { draft: "Borrador", active: "Publicado",
 export default async function AdminProducts() {
   await connection(); // se renderiza en cada visita (depende de la sesión)
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const { data, error } = await fetchAll<ProductRow>((a, b) => supabase
     .from("products")
     .select("*, product_images(path, position), product_sizes(size, stock)")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .range(a, b));
   if (error) return <p className="text-danger font-semibold">No se pudo leer el catálogo: {error.message}</p>;
   const rows = data as ProductRow[];
 
