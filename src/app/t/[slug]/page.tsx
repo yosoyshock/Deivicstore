@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
 import ProductView from "@/components/ProductView";
-import { getCatalog } from "@/lib/catalog";
+import { getCatalog, getProduct, getRelated } from "@/lib/catalog";
 
 /** Solo se pre-generan los más nuevos (el catálogo viene ordenado del más nuevo al más viejo); el resto se arma en la primera visita y queda en caché. Así el deploy no crece con el catálogo. */
 const PRERENDER = 150;
@@ -14,17 +14,15 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/t/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const { products } = await getCatalog();
-  const p = products.find((x) => x.slug === slug);
+  const p = await getProduct(slug);
   return p ? { title: p.name, description: `${p.name} en ${p.colorName}. Envío gratis.` } : {};
 }
 
 export default async function ProductPage({ params }: PageProps<"/t/[slug]">) {
   const { slug } = await params;
-  const { products } = await getCatalog();
-  const p = products.find((x) => x.slug === slug);
+  const p = await getProduct(slug);
   if (!p) notFound();
-  const related = products.filter((x) => x.slug !== p.slug && (x.category === p.category || x.gender === p.gender)).slice(0, 4);
+  const related = await getRelated(p);
   return (
     <>
       <ProductView p={p} />

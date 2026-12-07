@@ -97,3 +97,53 @@ export async function getCatalog(): Promise<Catalog> {
     if (tanda[WAVE - 1].length < PAGE) break;
   }  return { products: data.map(mapRow).filter(hasPhoto), source: "supabase" };
 }
+
+const SELECT = "*, product_images(path, position), product_sizes(size, stock)";
+
+async function conReintentos<T>(fn: () => PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T | null> {
+  let fallo = "";
+  for (let intento = 0; intento < 4; intento++) {
+    if (intento) await esperar(400 * 2 ** intento);
+    const r = await fn();
+    if (!r.error) return r.data;
+    fallo = r.error.message;
+  }
+  throw new Error(`No se pudo leer el catálogo: ${fallo}`); // se lanza para que "use cache" no guarde un resultado vacío
+}
+
+/** Un producto por slug sin leer todo el catálogo (la ficha tardaba 7–12 s en frío). */
+export async function getProduct(slug: string): Promise<Product | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  if (process.env.CATALOGO_LOCAL === "1") return (await getCatalog()).products.find((p) => p.slug === slug) ?? null;
+  if (!supabaseConfigured) return null;
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+  const row = await conReintentos<ProductRow | null>(() => supabase.from("products").select(SELECT).eq("slug", slug).eq("status", "active").maybeSingle() as never);
+  const p = row ? mapRow(row) : null;
+  return p && hasPhoto(p) ? p : null;
+}
+
+/** Hasta 4 productos parecidos (misma categoría o género), los más nuevos primero. */
+export async function getRelated(p: Pick<Product, "slug" | "category" | "gender">): Promise<Product[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  if (process.env.CATALOGO_LOCAL === "1") return (await getCatalog()).products.filter((x) => x.slug !== p.slug && (x.category === p.category || x.gender === p.gender)).slice(0, 4);
+  if (!supabaseConfigured) return [];
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+  const rows = await conReintentos<ProductRow[]>(() => supabase.from("products").select(SELECT).eq("status", "active").neq("slug", p.slug)
+    .or(`category.eq.${p.category},gender.eq.${p.gender}`).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(12) as never);
+  return (rows ?? []).map(mapRow).filter(hasPhoto).slice(0, 4);
+}
+
+/** Productos por lista de slugs (carrito y favoritos). */
+export async function getProductsBySlugs(slugs: string[]): Promise<{ products: Product[]; source: CatalogSource }> {
+  if (process.env.CATALOGO_LOCAL === "1" || !supabaseConfigured) {
+    const { products, source } = await getCatalog();
+    return { products: products.filter((p) => slugs.includes(p.slug)), source };
+  }
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+  const rows = await conReintentos<ProductRow[]>(() => supabase.from("products").select(SELECT).eq("status", "active").in("slug", slugs) as never);
+  return { products: (rows ?? []).map(mapRow).filter(hasPhoto), source: "supabase" };
+}

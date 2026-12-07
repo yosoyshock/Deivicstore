@@ -1,8 +1,8 @@
-import { getCatalog } from "@/lib/catalog";
+import { getProductsBySlugs } from "@/lib/catalog";
 
-/** Productos por slug (carrito y favoritos del cliente). Devuelve solo los pedidos, máximo 60. */
+/** Productos por slug (carrito y favoritos del cliente). Consulta solo esos slugs, máximo 60. */
 export async function GET(req: Request) {
-  const slugs = new Set((new URL(req.url).searchParams.get("slugs") ?? "").split(",").filter(Boolean).slice(0, 60));
-  const { products, source } = await getCatalog();
-  return Response.json({ products: products.filter((p) => slugs.has(p.slug)), source });
+  const slugs = Array.from(new Set((new URL(req.url).searchParams.get("slugs") ?? "").split(",").filter(Boolean))).slice(0, 60);
+  if (!slugs.length) return Response.json({ products: [], source: "supabase" });
+  return Response.json(await getProductsBySlugs(slugs));
 }
