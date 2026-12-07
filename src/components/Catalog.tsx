@@ -1,7 +1,6 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CATEGORY_LABEL, GENDER_LABEL, SIZES, finalPrice, type Category, type Gender, type Product } from "@/lib/products";
-import { useStore } from "./CartProvider";
 import { cop } from "@/lib/config";
 import ProductCard from "./ProductCard";
 
@@ -21,7 +20,18 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-export default function Catalog({ initial, products: PRODUCTS }: { initial: { cat?: string; q?: string; oferta?: boolean }; products: Product[] }) {
+const SIN_PRODUCTOS: Product[] = [];
+
+export default function Catalog({ initial }: { initial: { cat?: string; q?: string; oferta?: boolean } }) {
+  // El listado se baja aparte (JSON reducido y cacheado en el CDN) para que la página cargue al instante y filtre sin recargar.
+  const [loaded, setLoaded] = useState<Product[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/catalogo").then((r) => (r.ok ? r.json() : Promise.reject())).then((d: { products: Product[] }) => { if (live) setLoaded(d.products); }).catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, []);
+  const PRODUCTS = loaded ?? SIN_PRODUCTOS;
   const BRANDS = useMemo(() => Array.from(new Set(PRODUCTS.map((p) => p.brand).filter(Boolean) as string[])).sort(), [PRODUCTS]);
   const COLORS = useMemo(() => Array.from(new Map(PRODUCTS.map((p) => [p.colorGroup, p.colorHex])).entries()), [PRODUCTS]);
   const [cats, setCats] = useState<Category[]>(initial.cat ? [initial.cat as Category] : []);
@@ -150,7 +160,9 @@ export default function Catalog({ initial, products: PRODUCTS }: { initial: { ca
       <div className="mt-6 grid lg:grid-cols-[250px_1fr] gap-10">
         <aside className="hidden lg:block" aria-label="Filtros">{filters}</aside>
         <div>
-          {list.length === 0 ? (
+          {loaded === null ? (
+        <p className="py-16 text-center text-muted" aria-busy={!failed}>{failed ? "No se pudo cargar el catálogo. Recarga la página." : "Cargando tenis…"}</p>
+      ) : list.length === 0 ? (
             <div className="rounded-2xl bg-concrete p-10 text-center">
               <p className="font-extrabold text-xl">No encontramos tenis con esos filtros</p>
               <p className="text-muted mt-2">Prueba quitando alguno o escríbenos por WhatsApp y te ayudamos a encontrarlo.</p>

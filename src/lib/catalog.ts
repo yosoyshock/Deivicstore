@@ -73,10 +73,11 @@ export async function getCatalog(): Promise<Catalog> {
 
   if (!supabaseConfigured) return { products: [], source: "ejemplo" };
   const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
-  const PAGE = 250, data: ProductRow[] = [];
-  for (let from = 0; ; from += PAGE) {
-    let page: ProductRow[] | null = null, fallo: unknown = null;
-    for (let intento = 0; intento < 4 && !page; intento++) {
+  // Las páginas se piden en tandas en paralelo (antes una tras otra: ~9 s en frío). Cada página se reintenta.
+  const PAGE = 250, WAVE = 6, data: ProductRow[] = [];
+  const leer = async (from: number): Promise<ProductRow[]> => {
+    let fallo: unknown = null;
+    for (let intento = 0; intento < 4; intento++) {
       if (intento) await esperar(400 * 2 ** intento);
       const r = await supabase
         .from("products")
@@ -85,11 +86,14 @@ export async function getCatalog(): Promise<Catalog> {
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .range(from, from + PAGE - 1);
-      if (r.error) fallo = r.error; else page = r.data as ProductRow[];
+      if (!r.error) return r.data as ProductRow[];
+      fallo = r.error;
     }
-    if (!page) throw new Error(`No se pudo leer el catálogo: ${(fallo as { message?: string } | null)?.message ?? "error"}`);
-    data.push(...page);
-    if (page.length < PAGE) break;
-  }
-  return { products: data.map(mapRow).filter(hasPhoto), source: "supabase" };
+    throw new Error(`No se pudo leer el catálogo: ${(fallo as { message?: string } | null)?.message ?? "error"}`);
+  };
+  for (let from = 0; ; from += PAGE * WAVE) {
+    const tanda = await Promise.all(Array.from({ length: WAVE }, (_, i) => leer(from + i * PAGE)));
+    for (const p of tanda) data.push(...p);
+    if (tanda[WAVE - 1].length < PAGE) break;
+  }  return { products: data.map(mapRow).filter(hasPhoto), source: "supabase" };
 }
