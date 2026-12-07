@@ -7,7 +7,6 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Marquee from "@/components/Marquee";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
-import { getCatalog } from "@/lib/catalog";
 import { STORE } from "@/lib/config";
 import { SeasonOverlay } from "@/seasons/Slots";
 
@@ -19,12 +18,11 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#111111" };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { products, source } = await getCatalog();
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es-CO" className={montserrat.variable}>
       <body className="min-h-dvh flex flex-col">
-        <CartProvider products={products} source={source}>
+        <CartProvider>
           <Marquee />
           <Header />
           <main className="flex-1">{children}</main>

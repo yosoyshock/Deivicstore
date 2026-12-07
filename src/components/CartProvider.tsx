@@ -1,12 +1,11 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { CatalogSource } from "@/lib/catalog";
 import { finalPrice, type Product } from "@/lib/products";
 
 export type CartLine = { slug: string; size: number; qty: number };
 
 type Ctx = {
-  products: Product[];
   source: CatalogSource;
   getProduct: (slug: string) => Product | undefined;
   lines: CartLine[];
@@ -36,18 +35,14 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
-export default function CartProvider({
-  children,
-  products,
-  source,
-}: {
-  children: React.ReactNode;
-  products: Product[];
-  source: CatalogSource;
-}) {
+export default function CartProvider({ children }: { children: React.ReactNode }) {
+  // Solo se piden al servidor los productos que el cliente tiene en el carrito o en favoritos (antes se enviaba todo el catálogo en cada página).
+  const [loaded, setLoaded] = useState<Map<string, Product>>(new Map());
+  const [source, setSource] = useState<CatalogSource>("supabase");
   const [lines, setLines] = useState<CartLine[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
+  const asked = useRef(new Set<string>());
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hidratar desde localStorage tras montar
@@ -63,7 +58,27 @@ export default function CartProvider({
     } catch {}
   }, [lines, favorites, ready]);
 
-  const bySlug = useMemo(() => new Map(products.map((p) => [p.slug, p])), [products]);
+  const needed = useMemo(() => Array.from(new Set([...lines.map((l) => l.slug), ...favorites])).sort().join(","), [lines, favorites]);
+  useEffect(() => {
+    if (!ready || !needed) return;
+    const want = needed.split(",").filter((s) => !loaded.has(s) && !asked.current.has(s));
+    if (!want.length) return;
+    want.forEach((s) => asked.current.add(s));
+    fetch(`/api/productos?slugs=${encodeURIComponent(want.join(","))}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d: { products: Product[]; source: CatalogSource }) => {
+        setSource(d.source);
+        setLoaded((m) => { const n = new Map(m); d.products.forEach((p) => n.set(p.slug, p)); return n; });
+        const found = new Set(d.products.map((p) => p.slug));
+        const gone = want.filter((s) => !found.has(s));
+        if (gone.length) { // productos que ya no existen: se sacan del carrito y de favoritos
+          setLines((ls) => ls.filter((l) => !gone.includes(l.slug)));
+          setFavorites((f) => f.filter((s) => !gone.includes(s)));
+        }
+      })
+      .catch(() => want.forEach((s) => asked.current.delete(s)));
+  }, [ready, needed, loaded]);
+  const bySlug = loaded;
   const getProduct = useCallback((slug: string) => bySlug.get(slug), [bySlug]);
 
   const add = useCallback((slug: string, size: number) => {
@@ -85,11 +100,11 @@ export default function CartProvider({
   }, []);
 
   const value = useMemo<Ctx>(() => {
-    const valid = lines.filter((l) => bySlug.has(l.slug));
+    const valid = lines;
     const count = valid.reduce((n, l) => n + l.qty, 0);
-    const total = valid.reduce((n, l) => n + finalPrice(bySlug.get(l.slug)!) * l.qty, 0);
-    return { products, source, getProduct, lines: valid, favorites, count, total, add, setQty, remove, clear, toggleFav, ready };
-  }, [products, source, getProduct, lines, bySlug, favorites, add, setQty, remove, clear, toggleFav, ready]);
+    const total = valid.reduce((n, l) => n + (bySlug.has(l.slug) ? finalPrice(bySlug.get(l.slug)!) : 0) * l.qty, 0);
+    return { source, getProduct, lines: valid, favorites, count, total, add, setQty, remove, clear, toggleFav, ready };
+  }, [source, getProduct, lines, bySlug, favorites, add, setQty, remove, clear, toggleFav, ready]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

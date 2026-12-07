@@ -4,8 +4,8 @@ import ProductCard from "@/components/ProductCard";
 import { useStore } from "@/components/CartProvider";
 
 export default function FavoritosPage() {
-  const { favorites, ready, products } = useStore();
-  const list = products.filter((p) => favorites.includes(p.slug));
+  const { favorites, ready, getProduct } = useStore();
+  const list = favorites.map((s) => getProduct(s)).filter((p): p is NonNullable<typeof p> => !!p);
   return (
     <div className="container-x py-8 md:py-12">
       <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">Favoritos</h1>

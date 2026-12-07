@@ -65,7 +65,7 @@ const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
  */
 export async function getCatalog(): Promise<Catalog> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours"); // el Panel invalida con updateTag("catalog") al cambiar algo
   cacheTag("catalog");
 
   // Solo en local: CATALOGO_LOCAL=1 muestra únicamente el catálogo de referencia (web/CATALOGO.md).

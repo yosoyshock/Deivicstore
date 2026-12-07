@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { CATEGORY_LABEL, GENDER_LABEL, SIZES, finalPrice, type Category, type Gender } from "@/lib/products";
+import { CATEGORY_LABEL, GENDER_LABEL, SIZES, finalPrice, type Category, type Gender, type Product } from "@/lib/products";
 import { useStore } from "./CartProvider";
 import { cop } from "@/lib/config";
 import ProductCard from "./ProductCard";
@@ -21,8 +21,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-export default function Catalog({ initial }: { initial: { cat?: string; q?: string; oferta?: boolean } }) {
-  const { products: PRODUCTS } = useStore();
+export default function Catalog({ initial, products: PRODUCTS }: { initial: { cat?: string; q?: string; oferta?: boolean }; products: Product[] }) {
   const BRANDS = useMemo(() => Array.from(new Set(PRODUCTS.map((p) => p.brand).filter(Boolean) as string[])).sort(), [PRODUCTS]);
   const COLORS = useMemo(() => Array.from(new Map(PRODUCTS.map((p) => [p.colorGroup, p.colorHex])).entries()), [PRODUCTS]);
   const [cats, setCats] = useState<Category[]>(initial.cat ? [initial.cat as Category] : []);
