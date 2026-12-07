@@ -73,8 +73,8 @@ export async function getCatalog(): Promise<Catalog> {
 
   if (!supabaseConfigured) return { products: [], source: "ejemplo" };
   const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
-  // Las páginas se piden en tandas en paralelo (antes una tras otra: ~9 s en frío). Cada página se reintenta.
-  const PAGE = 250, WAVE = 6, data: ProductRow[] = [];
+  // Las páginas se piden de 2 en 2 (6 a la vez hacía que Supabase cortara por tiempo). Cada página se reintenta.
+  const PAGE = 250, WAVE = 2, data: ProductRow[] = [];
   const leer = async (from: number): Promise<ProductRow[]> => {
     let fallo: unknown = null;
     for (let intento = 0; intento < 4; intento++) {
